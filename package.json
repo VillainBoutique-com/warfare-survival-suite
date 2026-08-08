@@ -2,6 +2,7 @@
   "name": "warfare-survival-suite",
   "version": "1.0.0",
   "description": "Multi-Platform Electronic Warfare Toolkit & Intel Dashboard",
+  "homepage": "https://ew.killcalculator.com",
   "main": "index.html",
   "scripts": {
     "start": "serve .",

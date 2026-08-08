@@ -1,0 +1,13 @@
+{
+  "name": "warfare-survival-suite",
+  "version": "1.0.0",
+  "description": "Multi-Platform Electronic Warfare Toolkit & Intel Dashboard",
+  "main": "index.html",
+  "scripts": {
+    "start": "serve .",
+    "build": "echo 'Static build ready'"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}

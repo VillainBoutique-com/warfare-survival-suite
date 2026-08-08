@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⚡ Warfare Survival Suite — Open Source Intel Links</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:      #07080f;
+    --panel:   #0d1117;
+    --border:  #1a2233;
+    --green:   #00ff88;
+    --blue:    #00aaff;
+    --orange:  #ffaa00;
+    --red:     #ff3333;
+    --purple:  #aa44ff;
+    --cyan:    #00ffee;
+    --text:    #b0bec5;
+    --dim:     #4a5568;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    min-height: 100vh;
+  }
+
+  /* ── Scanline overlay ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background: repeating-linear-gradient(
+      0deg, transparent, transparent 2px,
+      rgba(0,255,136,0.015) 2px, rgba(0,255,136,0.015) 4px
+    );
+    pointer-events: none; z-index: 1000;
+  }
+
+  header {
+    background: linear-gradient(180deg, #0a0f1a 0%, var(--bg) 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 1.5rem 2rem 1rem;
+    display: flex; align-items: center; gap: 1.5rem;
+    position: sticky; top: 0; z-index: 100;
+    backdrop-filter: blur(8px);
+  }
+
+  .logo {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.1rem;
+    color: var(--green);
+    text-shadow: 0 0 12px rgba(0,255,136,0.5);
+    letter-spacing: 2px;
+    white-space: nowrap;
+  }
+
+  .tagline {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--dim);
+    margin-top: 2px;
+  }
+
+  .status-bar {
+    margin-left: auto;
+    display: flex; gap: 1rem; align-items: center;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--dim);
+  }
+  .status-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 6px var(--green);
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  /* ── Search bar ── */
+  .search-wrap {
+    padding: 1rem 2rem;
+    max-width: 600px; margin: 0 auto;
+  }
+  .search-wrap input {
+    width: 100%;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--green);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.85rem;
+    padding: 0.6rem 1rem;
+    border-radius: 4px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .search-wrap input:focus {
+    border-color: var(--green);
+    box-shadow: 0 0 10px rgba(0,255,136,0.2);
+  }
+  .search-wrap input::placeholder { color: var(--dim); }
+
+  /* ── Filter tabs ── */
+  .filters {
+    display: flex; flex-wrap: wrap; gap: 0.5rem;
+    padding: 0.5rem 2rem 1.5rem;
+    justify-content: center;
+  }
+  .filter-btn {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--dim);
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    font-size: 0.8rem;
+    letter-spacing: 1px;
+    padding: 0.35rem 1rem;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+  .filter-btn:hover, .filter-btn.active {
+    border-color: currentColor;
+    box-shadow: 0 0 8px currentColor;
+  }
+  .filter-btn.active { color: var(--green); border-color: var(--green); }
+  .filter-btn[data-cat="flight"]   { color: var(--blue); }
+  .filter-btn[data-cat="maritime"] { color: var(--cyan); }
+  .filter-btn[data-cat="conflict"] { color: var(--red); }
+  .filter-btn[data-cat="rf"]       { color: var(--orange); }
+  .filter-btn[data-cat="osint"]    { color: var(--purple); }
+  .filter-btn[data-cat="weather"]  { color: #88ddff; }
+  .filter-btn[data-cat="space"]    { color: #ffaaff; }
+
+  /* ── Grid ── */
+  main {
+    max-width: 1400px; margin: 0 auto;
+    padding: 0 2rem 4rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1rem;
+  }
+
+  /* ── Section headers ── */
+  .section-header {
+    grid-column: 1 / -1;
+    display: flex; align-items: center; gap: 1rem;
+    margin-top: 1.5rem;
+  }
+  .section-header h2 {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.85rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .section-line {
+    flex: 1; height: 1px;
+    background: linear-gradient(90deg, currentColor, transparent);
+    opacity: 0.3;
+  }
+
+  /* ── Link card ── */
+  .link-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    text-decoration: none;
+    display: block;
+  }
+  .link-card::before {
+    content: '';
+    position: absolute; left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--accent, var(--green));
+    box-shadow: 0 0 8px var(--accent, var(--green));
+  }
+  .link-card:hover {
+    border-color: var(--accent, var(--green));
+    box-shadow: 0 0 16px rgba(0,0,0,0.5), 0 0 8px var(--accent, var(--green));
+    transform: translateY(-2px);
+  }
+  .link-card:hover .card-title { color: var(--accent, var(--green)); }
+
+  .card-header { display: flex; align-items: flex-start; gap: 0.6rem; margin-bottom: 0.4rem; }
+  .card-icon { font-size: 1.3rem; line-height: 1; flex-shrink: 0; }
+  .card-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    color: #dde;
+    transition: color 0.2s;
+    line-height: 1.2;
+  }
+  .card-desc {
+    font-size: 0.8rem;
+    color: var(--dim);
+    line-height: 1.4;
+    margin-bottom: 0.6rem;
+  }
+  .card-tags { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+  .tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    padding: 0.15rem 0.4rem;
+    border-radius: 2px;
+    border: 1px solid;
+    opacity: 0.7;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .card-url {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--dim);
+    margin-top: 0.5rem;
+    opacity: 0.5;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* ── Footer ── */
+  footer {
+    text-align: center;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--dim);
+    padding: 2rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">⚡ WARFARE SURVIVAL SUITE</div>
+    <div class="tagline">// OPEN SOURCE INTELLIGENCE LINKS — LIVE DATA PORTAL</div>
+  </div>
+  <div class="status-bar">
+    <div class="status-dot"></div>
+    <span id="clock">--:--:--</span>
+    <span>|</span>
+    <span id="link-count">-- LINKS</span>
+  </div>
+</header>
+
+<div class="search-wrap">
+  <input type="text" id="search" placeholder="Search intel sources..." autocomplete="off">
+</div>
+
+<div class="filters">
+  <button class="filter-btn active" data-cat="all">ALL</button>
+  <button class="filter-btn" data-cat="flight">✈ FLIGHT</button>
+  <button class="filter-btn" data-cat="maritime">⛵ MARITIME</button>
+  <button class="filter-btn" data-cat="conflict">⚔ CONFLICT</button>
+  <button class="filter-btn" data-cat="rf">📡 RF/SDR</button>
+  <button class="filter-btn" data-cat="osint">🔍 OSINT</button>
+  <button class="filter-btn" data-cat="weather">🌩 WEATHER</button>
+  <button class="filter-btn" data-cat="space">🛰 SPACE</button>
+</div>
+
+<main id="grid"></main>
+
+<footer>
+  WARFARE SURVIVAL SUITE v1.0 — All links are publicly accessible open-source data.<br>
+  Use responsibly. Comply with local laws and regulations.
+</footer>
+
+<script>
+const LINKS = [
+  // ── FLIGHT TRACKING ──────────────────────────────────────
+  { cat:"flight", icon:"✈", accent:"#00aaff", title:"Flightradar24",
+    url:"https://www.flightradar24.com", desc:"World's most popular real-time flight tracker. ADS-B data, military callsigns, route history.",
+    tags:["ADS-B","LIVE","GLOBAL"] },
+  { cat:"flight", icon:"✈", accent:"#00aaff", title:"FlightAware",
+    url:"https://flightaware.com/live", desc:"Live flight tracking with MLAT, ADS-B, and radar data. Departure/arrival boards.",
+    tags:["ADS-B","MLAT","FAA"] },
+  { cat:"flight", icon:"🛩", accent:"#2299ff", title:"ADS-B Exchange",
+    url:"https://globe.adsbexchange.com", desc:"Unfiltered ADS-B aggregator — includes military, government, and blocked aircraft.",
+    tags:["UNFILTERED","MILITARY","ADS-B"] },
+  { cat:"flight", icon:"🪖", accent:"#44ffaa", title:"ADSB.fi",
+    url:"https://adsb.fi", desc:"Community ADS-B network. No filtering, shows aircraft normally hidden on commercial trackers.",
+    tags:["COMMUNITY","UNFILTERED","GLOBAL"] },
+  { cat:"flight", icon:"🛸", accent:"#aaaaff", title:"OpenSky Network",
+    url:"https://opensky-network.org/network/explorer", desc:"Academic/research ADS-B network. Open API. Historical data archive.",
+    tags:["API","RESEARCH","ARCHIVE"] },
+  { cat:"flight", icon:"🚁", accent:"#ffaa44", title:"RadarBox",
+    url:"https://www.radarbox.com/live", desc:"Real-time flight tracking with weather overlay. Global commercial and private coverage.",
+    tags:["LIVE","WEATHER","GLOBAL"] },
+
+  // ── MARITIME ─────────────────────────────────────────────
+  { cat:"maritime", icon:"⛵", accent:"#00ffee", title:"MarineTraffic",
+    url:"https://www.marinetraffic.com", desc:"Global ship tracking via AIS. Vessel history, port calls, fleet tracking, route prediction.",
+    tags:["AIS","LIVE","GLOBAL"] },
+  { cat:"maritime", icon:"🚢", accent:"#00ccdd", title:"VesselFinder",
+    url:"https://www.vesselfinder.com", desc:"Real-time AIS vessel tracking. Cargo, tanker, naval auxiliary identification.",
+    tags:["AIS","LIVE","NAVAL"] },
+  { cat:"maritime", icon:"⚓", accent:"#44eeff", title:"Fleetmon",
+    url:"https://www.fleetmon.com/map", desc:"Marine traffic, port movements, vessel profiles. Good for tracking naval logistics.",
+    tags:["AIS","PORTS","FLEET"] },
+  { cat:"maritime", icon:"🌊", accent:"#00bbcc", title:"MyShipTracking",
+    url:"https://www.myshiptracking.com", desc:"Simple real-time AIS tracker. Clean interface, no account required.",
+    tags:["AIS","FREE","SIMPLE"] },
+  { cat:"maritime", icon:"🔭", accent:"#33ddff", title:"Global Fishing Watch",
+    url:"https://globalfishingwatch.org/map", desc:"Open-source maritime monitoring. Vessel activity, port state control alerts.",
+    tags:["OPEN","AIS","MONITORING"] },
+
+  // ── CONFLICT / FRONTLINE MAPS ────────────────────────────
+  { cat:"conflict", icon:"🗺", accent:"#ff3333", title:"DeepStateMap",
+    url:"https://deepstatemap.live", desc:"Ukraine frontline map — daily updates, territorial control, events log. Most accurate public source.",
+    tags:["UKRAINE","FRONTLINE","DAILY"] },
+  { cat:"conflict", icon:"🔴", accent:"#ff4444", title:"ISW Interactive Map",
+    url:"https://isw.pub/UkraineConflictUpdatesISW", desc:"Institute for the Study of War — Ukraine battle assessments and annotated maps.",
+    tags:["UKRAINE","ASSESSMENT","ISW"] },
+  { cat:"conflict", icon:"📍", accent:"#ff6644", title:"Militaryland.net",
+    url:"https://militaryland.net/maps", desc:"Conflict maps for Ukraine and other regions. Updated daily with source citations.",
+    tags:["MAPS","UKRAINE","MULTI"] },
+  { cat:"conflict", icon:"🇮🇱", accent:"#ff8844", title:"ACLED Crisis Monitor",
+    url:"https://acleddata.com/dashboard", desc:"Armed Conflict Location & Event Data — includes Israel/Gaza, Iran, Middle East, global.",
+    tags:["ISRAEL","IRAN","GLOBAL","DATA"] },
+  { cat:"conflict", icon:"🌍", accent:"#ffaa44", title:"UNOSAT Crisis Maps",
+    url:"https://unosat.org/products", desc:"UN satellite analysis — damage mapping, population displacement, conflict zones.",
+    tags:["UN","SATELLITE","GLOBAL"] },
+  { cat:"conflict", icon:"📡", accent:"#ffcc44", title:"LiveUAMap",
+    url:"https://liveuamap.com", desc:"Live event mapping for Ukraine, Middle East, global hotspots. User-submitted + OSINT verified.",
+    tags:["LIVE","EVENTS","GLOBAL"] },
+  { cat:"conflict", icon:"🇮🇷", accent:"#ff5533", title:"Iran Watch (NTI)",
+    url:"https://www.iranwatch.org", desc:"Iran nuclear, missile, and military program tracking from Nuclear Threat Initiative.",
+    tags:["IRAN","NUCLEAR","MISSILE"] },
+  { cat:"conflict", icon:"🛰", accent:"#ff3355", title:"Planet Labs Explorer",
+    url:"https://www.planet.com/explorer", desc:"Commercial satellite imagery. Monitor conflict zones, military buildup, infrastructure.",
+    tags:["SATELLITE","IMAGERY","GLOBAL"] },
+
+  // ── RF / SDR ────────────────────────────────────────────
+  { cat:"rf", icon:"📡", accent:"#ffaa00", title:"Signal ID Wiki",
+    url:"https://www.sigidwiki.com/wiki/Signal_Identification_Guide", desc:"Community signal identification database. Waterfall images, audio samples, modulation types.",
+    tags:["SIGNAL-ID","WIKI","DATABASE"] },
+  { cat:"rf", icon:"🔊", accent:"#ff9900", title:"Globaltuners",
+    url:"https://www.globaltuners.com", desc:"Remote access to real radio receivers worldwide. Listen live to any frequency.",
+    tags:["REMOTE","SDR","GLOBAL"] },
+  { cat:"rf", icon:"🌐", accent:"#ffbb00", title:"WebSDR",
+    url:"https://www.websdr.org", desc:"Browser-based SDR receivers worldwide. Tune any shortwave/VHF/UHF band from browser.",
+    tags:["SDR","BROWSER","FREE"] },
+  { cat:"rf", icon:"📻", accent:"#ffcc22", title:"OpenWebRX+",
+    url:"https://www.receiverbook.de", desc:"Directory of public OpenWebRX receivers. Wide variety of SDR hardware, global coverage.",
+    tags:["SDR","OPEN","RECEIVERS"] },
+  { cat:"rf", icon:"⚡", accent:"#ff8800", title:"GNU Radio",
+    url:"https://www.gnuradio.org", desc:"Open-source SDR toolkit. Build signal processing flowgraphs. HackRF native support.",
+    tags:["HACKRF","OPEN","TOOLKIT"] },
+  { cat:"rf", icon:"🔈", accent:"#dd7700", title:"Frequency Reference (EIBI)",
+    url:"https://www.short-wave.info", desc:"International shortwave frequency schedule database. Updated seasonally.",
+    tags:["SHORTWAVE","HF","DATABASE"] },
+  { cat:"rf", icon:"📊", accent:"#ee9900", title:"Spectrum Monitor",
+    url:"https://www.spectrummonitor.com", desc:"RF spectrum news, frequency allocations, interference reports.",
+    tags:["SPECTRUM","NEWS","ALLOCATION"] },
+  { cat:"rf", icon:"🛰", accent:"#ffaa22", title:"NOAA GOES Satellite",
+    url:"https://www.star.nesdis.noaa.gov/GOES/index.php", desc:"NOAA weather satellite live imagery. Receive directly with HackRF + GQRX.",
+    tags:["SATELLITE","NOAA","HACKRF"] },
+
+  // ── OSINT ───────────────────────────────────────────────
+  { cat:"osint", icon:"🔍", accent:"#aa44ff", title:"Bellingcat",
+    url:"https://www.bellingcat.com", desc:"Open-source investigation hub. Geolocation, satellite analysis, conflict verification.",
+    tags:["INVESTIGATION","VERIFY","GEOLOC"] },
+  { cat:"osint", icon:"🛡", accent:"#8833ff", title:"OSINT Framework",
+    url:"https://osintframework.com", desc:"Interactive tree of OSINT tools and resources. Username, email, IP, image, and more.",
+    tags:["TOOLS","FRAMEWORK","INDEX"] },
+  { cat:"osint", icon:"🌐", accent:"#bb55ff", title:"Shodan",
+    url:"https://www.shodan.io", desc:"Search engine for internet-connected devices. Cameras, routers, industrial systems.",
+    tags:["DEVICES","NETWORK","SEARCH"] },
+  { cat:"osint", icon:"📷", accent:"#9944ff", title:"Sentinel Hub EO Browser",
+    url:"https://apps.sentinel-hub.com/eo-browser", desc:"Free Copernicus satellite imagery. NDVI, thermal, SAR. Monitor any area on Earth.",
+    tags:["SATELLITE","FREE","EU"] },
+  { cat:"osint", icon:"🗺", accent:"#7733ff", title:"Google Earth Pro",
+    url:"https://earth.google.com/web", desc:"Historical imagery going back decades. 3D terrain. Military facility analysis.",
+    tags:["IMAGERY","HISTORICAL","3D"] },
+  { cat:"osint", icon:"📡", accent:"#cc66ff", title:"ICAO Aircraft Search",
+    url:"https://www.icao.int/safety/iStars/Pages/Aircraft-Registration-Search.aspx", desc:"Official ICAO aircraft registration lookup. Identify any civil aircraft by hex code.",
+    tags:["AIRCRAFT","REGISTRATION","OFFICIAL"] },
+  { cat:"osint", icon:"⚙", accent:"#aa55ff", title:"Intelligence Online",
+    url:"https://www.intelligenceonline.com", desc:"Intelligence community news and analysis. Global signals, defense contracts.",
+    tags:["INTEL","NEWS","GLOBAL"] },
+
+  // ── WEATHER / ENVIRONMENT ────────────────────────────────
+  { cat:"weather", icon:"🌩", accent:"#88ddff", title:"Windy.com",
+    url:"https://www.windy.com", desc:"Wind, pressure, precipitation, waves, and more. ECMWF and GFS models. Essential for ops planning.",
+    tags:["WIND","MODELS","GLOBAL"] },
+  { cat:"weather", icon:"🌪", accent:"#66ccff", title:"Ventusky",
+    url:"https://www.ventusky.com", desc:"Beautiful weather visualization. Temperature, precipitation, cloud cover, jet streams.",
+    tags:["VISUAL","WEATHER","GLOBAL"] },
+  { cat:"weather", icon:"⚡", accent:"#99eeff", title:"Blitzortung Lightning",
+    url:"https://www.blitzortung.org/en/live_lightning_maps.php", desc:"Real-time lightning strike map. Community-sourced. Useful for RF noise interference prediction.",
+    tags:["LIGHTNING","LIVE","RF-NOISE"] },
+  { cat:"weather", icon:"🌊", accent:"#aaeeff", title:"Earth.nullschool",
+    url:"https://earth.nullschool.net", desc:"Hypnotic real-time Earth wind/ocean visualization. Ocean currents, aerosols, precipitation.",
+    tags:["VISUAL","WIND","OCEAN"] },
+  { cat:"weather", icon:"🛰", accent:"#77ddff", title:"NOAA Space Weather",
+    url:"https://www.swpc.noaa.gov", desc:"Solar activity, geomagnetic storms, ionospheric conditions — all affect HF/VHF propagation.",
+    tags:["SPACE-WX","PROPAGATION","HF"] },
+
+  // ── SPACE / SATELLITE ───────────────────────────────────
+  { cat:"space", icon:"🛰", accent:"#ffaaff", title:"N2YO Satellite Tracker",
+    url:"https://www.n2yo.com", desc:"Real-time satellite tracking. ISS, spy sats, weather sats, GPS. Pass predictions.",
+    tags:["SATELLITE","TRACKING","PASSES"] },
+  { cat:"space", icon:"🔭", accent:"#ee99ff", title:"Heavens Above",
+    url:"https://www.heavens-above.com", desc:"Satellite pass predictions for any location. Iridium flares, ISS, visual passes.",
+    tags:["PASSES","ISS","VISUAL"] },
+  { cat:"space", icon:"📡", accent:"#dd88ff", title:"CelesTrak",
+    url:"https://celestrak.org/SOCRATES", desc:"TLE data, conjunction reports, reentry predictions. Authoritative satellite element sets.",
+    tags:["TLE","CONJUNCTION","REENTRY"] },
+  { cat:"space", icon:"🚀", accent:"#cc77ff", title:"Space-Track.org",
+    url:"https://www.space-track.org", desc:"Official USSPACECOM orbital catalog. All tracked objects. Requires free account.",
+    tags:["OFFICIAL","USSPACECOM","CATALOG"] },
+  { cat:"space", icon:"🌍", accent:"#bb66ff", title:"Eyes on the Solar System",
+    url:"https://eyes.nasa.gov", desc:"NASA 3D mission visualizer. Real satellite positions, planetary data.",
+    tags:["NASA","3D","MISSIONS"] },
+];
+
+// ── Render ─────────────────────────────────────────────────
+const CATS = {
+  flight:   { label:"✈ FLIGHT TRACKING",     color:"#00aaff" },
+  maritime: { label:"⛵ MARITIME",            color:"#00ffee" },
+  conflict: { label:"⚔ CONFLICT & FRONTLINE", color:"#ff3333" },
+  rf:       { label:"📡 RF / SDR",           color:"#ffaa00" },
+  osint:    { label:"🔍 OSINT",              color:"#aa44ff" },
+  weather:  { label:"🌩 WEATHER / ENVIRONMENT",color:"#88ddff" },
+  space:    { label:"🛰 SPACE & SATELLITES",  color:"#ffaaff" },
+};
+
+let activeFilter = 'all';
+let searchTerm   = '';
+
+function renderGrid() {
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  const seen = new Set();
+
+  Object.entries(CATS).forEach(([cat, meta]) => {
+    const visible = LINKS.filter(l => {
+      const matchCat    = activeFilter === 'all' || l.cat === activeFilter;
+      const matchSearch = !searchTerm ||
+        l.title.toLowerCase().includes(searchTerm) ||
+        l.desc.toLowerCase().includes(searchTerm) ||
+        l.tags.some(t => t.toLowerCase().includes(searchTerm));
+      return l.cat === cat && matchCat && matchSearch;
+    });
+    if (!visible.length) return;
+
+    const hdr = document.createElement('div');
+    hdr.className = 'section-header';
+    hdr.style.color = meta.color;
+    hdr.innerHTML = `
+      <h2>${meta.label}</h2>
+      <div class="section-line"></div>
+      <span style="font-family:'Share Tech Mono',monospace;font-size:0.7rem;opacity:0.5;white-space:nowrap">
+        ${visible.length} source${visible.length > 1 ? 's' : ''}
+      </span>`;
+    grid.appendChild(hdr);
+
+    visible.forEach(link => {
+      const card = document.createElement('a');
+      card.href   = link.url;
+      card.target = '_blank';
+      card.rel    = 'noopener noreferrer';
+      card.className  = 'link-card';
+      card.dataset.cat = link.cat;
+      card.dataset.title = link.title.toLowerCase();
+      card.style.setProperty('--accent', link.accent);
+      card.innerHTML = `
+        <div class="card-header">
+          <span class="card-icon">${link.icon}</span>
+          <span class="card-title">${link.title}</span>
+        </div>
+        <div class="card-desc">${link.desc}</div>
+        <div class="card-tags">
+          ${link.tags.map(t => `<span class="tag" style="color:${link.accent};border-color:${link.accent}">${t}</span>`).join('')}
+        </div>
+        <div class="card-url">${link.url}</div>`;
+      grid.appendChild(card);
+    });
+  });
+
+  document.getElementById('link-count').textContent =
+    grid.querySelectorAll('.link-card').length + ' LINKS';
+}
+
+// ── Filter buttons ──────────────────────────────────────────
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeFilter = btn.dataset.cat;
+    renderGrid();
+  });
+});
+
+// ── Search ──────────────────────────────────────────────────
+document.getElementById('search').addEventListener('input', e => {
+  searchTerm = e.target.value.toLowerCase().trim();
+  if (searchTerm) {
+    activeFilter = 'all';
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    document.querySelector('[data-cat="all"]').classList.add('active');
+  }
+  renderGrid();
+});
+
+// ── Clock ────────────────────────────────────────────────────
+function tick() {
+  const now = new Date();
+  document.getElementById('clock').textContent =
+    now.toUTCString().slice(17, 25) + ' UTC';
+}
+setInterval(tick, 1000); tick();
+
+renderGrid();
+</script>
+</body>
+</html>

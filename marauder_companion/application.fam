@@ -1,0 +1,13 @@
+App(
+    appid="marauder_companion",
+    name="Marauder",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="marauder_companion_app",
+    requires=["gui"],
+    stack_size=4 * 1024,
+    fap_category="GPIO",
+    fap_author="Warfare Survival Suite",
+    fap_version="1.0.0",
+    fap_description="ESP32 Marauder WiFi/BT attack controller",
+    fap_icon="marauder.png",
+)

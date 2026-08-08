@@ -1,0 +1,12 @@
+App(
+    appid="proto_pirate",
+    name="Proto Pirate",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="proto_pirate_app",
+    requires=["gui", "storage"],
+    stack_size=4 * 1024,
+    fap_category="Sub-GHz",
+    fap_author="Warfare Survival Suite",
+    fap_version="1.0.0",
+    fap_description="Sub-GHz raw capture and replay",
+)

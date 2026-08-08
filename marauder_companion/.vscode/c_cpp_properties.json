@@ -1,0 +1,43 @@
+{
+    "configurations": [
+        {
+            "name": "Flipper Zero (ufbt)",
+            "includePath": [
+                "${workspaceFolder}/**",
+                "${env:USERPROFILE}/.ufbt/current/sdk_headers/c_lib/**",
+                "${env:USERPROFILE}/.ufbt/current/sdk_headers/furi/**",
+                "${env:USERPROFILE}/.ufbt/current/sdk_headers/furi/core",
+                "${env:USERPROFILE}/.ufbt/current/sdk_headers/**",
+                "${env:USERPROFILE}/.ufbt/current/toolchain/arm-none-eabi/include/**",
+                "${env:USERPROFILE}/.ufbt/current/toolchain/arm-none-eabi/include",
+                "${env:USERPROFILE}/.ufbt/current/toolchain/lib/gcc/arm-none-eabi/**"
+            ],
+            "defines": [
+                "F_CPU=64000000UL",
+                "STM32WB55xx",
+                "__arm__",
+                "__thumb__",
+                "FURI_DEBUG",
+                "__GNUC__=12"
+            ],
+            "compilerPath": "${env:USERPROFILE}/.ufbt/current/toolchain/bin/arm-none-eabi-gcc.exe",
+            "compilerArgs": [
+                "-mcpu=cortex-m4",
+                "-mthumb",
+                "-mfpu=fpv4-sp-d16",
+                "-mfloat-abi=hard"
+            ],
+            "cStandard": "c11",
+            "cppStandard": "c++17",
+            "intelliSenseMode": "gcc-arm",
+            "browse": {
+                "path": [
+                    "${env:USERPROFILE}/.ufbt/current/sdk_headers/**",
+                    "${env:USERPROFILE}/.ufbt/current/toolchain/arm-none-eabi/include/**"
+                ],
+                "limitSymbolsToIncludedHeaders": true
+            }
+        }
+    ],
+    "version": 4
+}

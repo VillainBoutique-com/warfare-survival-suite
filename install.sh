@@ -128,7 +128,7 @@ log "Checking HackRF connection..."
 if hackrf_info &>/dev/null; then
     log "HackRF detected ✓"
 else
-    warn "HackRF not found — connect device and re-run, or tools run in demo mode"
+    warn "HackRF not found — the spectrum analyzer will show simulated data"
 fi
 
 # ── Print launch menu ────────────────────────────────────────
@@ -138,11 +138,10 @@ echo -e "${GREEN}  WARFARE SURVIVAL SUITE — Ready${NC}"
 echo -e "${CYAN}══════════════════════════════════════════════════${NC}"
 echo ""
 echo "  1) Spectrum Analyzer    →  python3 spectrum_analyzer.py"
-echo "  2) Signal Hunter        →  python3 signal_hunter.py"
-echo "  3) Jammer Detector      →  python3 jammer_detector.py"
-echo "  4) GPS Spoof Detector   →  python3 gps_spoof_detector.py"
-echo "  5) Comms Scanner        →  python3 comms_scanner.py"
-echo "  6) EW Threat Map (Web)  →  cd ew_threat_map && python3 -m http.server 8080"
+echo "  2) Signal Hunter        →  python3 signal_hunter.py    (simulated data)"
+echo "  3) Jammer Detector      →  python3 jammer_detector.py  (simulated data)"
+echo "  4) Comms Scanner        →  python3 comms_scanner.py    (simulated data)"
+echo "  5) Intel links page     →  python3 -m http.server 8080"
 echo ""
 echo -e "  Logs:  ${YELLOW}$SUITE_DIR/data/logs/${NC}"
 echo -e "  Caps:  ${YELLOW}$SUITE_DIR/data/captures/${NC}"

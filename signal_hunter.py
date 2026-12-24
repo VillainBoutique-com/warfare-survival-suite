@@ -2,6 +2,7 @@
 """
 signal_hunter.py — Warfare Survival Suite
 Lock-on tracker for unknown emitters.
+PROTOTYPE: runs on simulated data only. It does not read a radio yet.
 Scans for strongest unknown signal, locks on, tracks over time.
 """
 import os, json, time, datetime, argparse, numpy as np
@@ -63,7 +64,9 @@ class SignalHunter:
     def _build_figure(self):
         plt.style.use('dark_background')
         self.fig = plt.figure(figsize=(16, 9), facecolor='#080c12')
-        self.fig.canvas.manager.set_window_title("⚡ Warfare Survival Suite — Signal Hunter")
+        self.fig.canvas.manager.set_window_title("⚡ Warfare Survival Suite — Signal Hunter (SIMULATED)")
+        self.fig.text(0.5, 0.965, "SIMULATED DATA - NOT READING A RADIO",
+                      ha='center', color='#ffcc00', fontsize=12, fontweight='bold')
         gs = self.fig.add_gridspec(3, 2, hspace=0.4, wspace=0.3,
                                    left=0.06, right=0.98, top=0.93, bottom=0.06)
         self.ax_scan  = self.fig.add_subplot(gs[0, 0:2])
@@ -181,5 +184,7 @@ if __name__ == "__main__":
     print("=" * 60)
     print("  WARFARE SURVIVAL SUITE — Signal Hunter")
     print(f"  Sweep: {SCAN_START}–{SCAN_STOP} MHz")
+    print("  SIMULATED DATA: this tool does not read a radio yet.")
+    print("  Do not rely on it to detect real signals.")
     print("=" * 60)
     SignalHunter().run()

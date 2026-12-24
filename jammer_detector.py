@@ -2,7 +2,8 @@
 """
 jammer_detector.py — Warfare Survival Suite
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Detects active RF jamming/denial attacks using:
+PROTOTYPE: runs on simulated data only. It does not read a radio yet, so it
+cannot detect real jamming. The display and scoring logic demonstrate:
   • Baseline noise floor comparison
   • Known jammer signature pattern matching (from frequency_db.json)
   • Wideband energy rise detection
@@ -30,7 +31,6 @@ LOG_DIR      = os.path.join(DATA_DIR, "logs")
 FREQ_DB_PATH = os.path.join(DATA_DIR, "frequency_db.json")
 os.makedirs(LOG_DIR, exist_ok=True)
 
-DEMO_MODE    = False
 HISTORY_LEN  = 120  # seconds of history
 
 # ── Known jammer signatures (open SIGINT references) ─────────
@@ -87,8 +87,10 @@ class JammerDetector:
         plt.style.use('dark_background')
         self.fig = plt.figure(figsize=(16, 9), facecolor='#080c12')
         self.fig.canvas.manager.set_window_title(
-            "⚡ Warfare Survival Suite — Jammer Detector"
+            "⚡ Warfare Survival Suite — Jammer Detector (SIMULATED)"
         )
+        self.fig.text(0.5, 0.965, "SIMULATED DATA - NOT READING A RADIO",
+                      ha='center', color='#ffcc00', fontsize=12, fontweight='bold')
         gs = gridspec.GridSpec(
             3, 3, figure=self.fig,
             hspace=0.45, wspace=0.3,
@@ -130,15 +132,14 @@ class JammerDetector:
         self.ax_log.set_title("ALERT LOG", color='#ff4444', fontsize=9, fontweight='bold', loc='left')
 
     def _get_band_power(self, band_name, freq_mhz):
-        """Simulate or read HackRF power at a frequency."""
+        """Return simulated power. HackRF input is not implemented yet."""
         baseline = BASELINE_DBM.get(band_name, -95)
-        if DEMO_MODE or True:  # Always demo for now
-            # Occasionally inject a jammer event
-            import random
-            if random.random() < 0.05:  # 5% chance per update
-                return baseline + random.uniform(20, 45)
-            return baseline + np.random.normal(0, 2)
         # TODO: real HackRF single-frequency power read
+        # Occasionally inject a simulated jammer event
+        import random
+        if random.random() < 0.05:  # 5% chance per update
+            return baseline + random.uniform(20, 45)
+        return baseline + np.random.normal(0, 2)
 
     def _score_threat(self, band_name, power_dbm):
         baseline = BASELINE_DBM.get(band_name, -95)
@@ -357,13 +358,14 @@ class JammerDetector:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Warfare Survival Suite — Jammer Detector")
-    parser.add_argument("--demo", action="store_true", help="Demo mode")
-    args = parser.parse_args()
-    DEMO_MODE = args.demo
+    parser.add_argument("--demo", action="store_true", help="Accepted for compatibility; data is always simulated")
+    parser.parse_args()
 
     print("=" * 60)
     print("  WARFARE SURVIVAL SUITE — Jammer Detector")
     print("  Monitoring:", ", ".join(b["name"] for b in MONITOR_BANDS))
+    print("  SIMULATED DATA: this tool does not read a radio yet.")
+    print("  Do not rely on it to detect real signals.")
     print("=" * 60)
 
     jd = JammerDetector()

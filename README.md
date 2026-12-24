@@ -1,30 +1,22 @@
 # ⚡ Warfare Survival Suite
-### Multi-Platform Electronic Warfare Toolkit — HackRF + Phone + Flipper Zero
+### RF awareness tools for HackRF and Flipper Zero
+
+> **Status: early prototype.** Only the spectrum analyzer reads a real radio. Signal Hunter, Jammer Detector and Comms Scanner run on **simulated data** and cannot detect real signals yet. GPS spoofing detection is not implemented. Don't rely on this suite for safety.
 
 ---
 
-## 🎯 Overview
+## 📦 What's Included
 
-The **Warfare Survival Suite** is a unified, one-command install package that deploys a complete electronic warfare awareness toolkit across:
-
-- 📡 **HackRF One** — RF spectrum analysis, signal hunting, jammer detection, GPS anomaly monitoring
-- 📱 **Android Phone** (via Termux) — EW Threat Map, live sensor dashboard, data relay
-- 🐬 **Flipper Zero** — Drone detector, Sub-GHz radar (pre-built `.fap`)
-
----
-
-## 📦 Apps Included
-
-| App | Platform | Description |
-|-----|----------|-------------|
-| `drone_detector.fap` | Flipper Zero | Sub-GHz drone signal radar with haptic alerts |
-| `spectrum_analyzer.py` | HackRF | Full-band spectrum sweep with peak hold |
-| `signal_hunter.py` | HackRF | Lock-on tracker for unknown emitters |
-| `jammer_detector.py` | HackRF | Detects active RF jamming/denial attacks |
-| `gps_spoof_detector.py` | HackRF | Monitors GPS L1/L2 for spoofing anomalies |
-| `comms_scanner.py` | HackRF | Passive PMR/VHF/UHF comms band scanner |
-| `ew_threat_map/` | Phone/Browser | Offline-capable EW Threat Map PWA |
-| `install.sh` | Linux/Android | One-command bootstrap for all tools |
+| Tool | Platform | Status | Description |
+|-----|----------|--------|-------------|
+| `spectrum_analyzer.py` | HackRF | **Reads a HackRF** | Spectrum sweep with peak hold, using `hackrf_sweep`. Falls back to simulated data, labelled `DEMO MODE`, if no HackRF responds |
+| `signal_hunter.py` | Desktop | Simulated data | Interface prototype: lock-on tracker for unknown emitters |
+| `jammer_detector.py` | Desktop | Simulated data | Interface and scoring prototype: compares band power with a baseline |
+| `comms_scanner.py` | Desktop | Simulated data | Interface prototype: PMR/VHF/UHF channel activity |
+| `marauder_companion/` | Flipper Zero | Source only | Serial controller for an ESP32 Marauder board |
+| `proto_pirate/` | Flipper Zero | Source only, experimental | Sub-GHz capture by signal strength. Replay does not reproduce the captured signal yet |
+| `index.html` | Browser | Works | Page of open-source intelligence links |
+| `install.sh` | Linux, macOS, Termux | | Installs the Python and HackRF dependencies |
 
 ---
 
@@ -48,15 +40,14 @@ bash install.sh
 
 ## 🔧 Requirements
 
-- **HackRF One** with `hackrf_tools` or `gr-osmosdr`
+- **HackRF One** with the `hackrf` command-line tools (spectrum analyzer only)
 - `Python 3.9+` with `pip`
 - `numpy`, `scipy`, `matplotlib` (auto-installed)
-- Android with **Termux** for phone deployment
 - Flipper Zero with `ufbt` for `.fap` building
 
 ---
 
 ## ⚠️ Legal Notice
 
-This suite is intended for **authorized defensive electronic warfare awareness**, signals intelligence research, and personal/team force protection only.
+This suite is intended for research, education and authorized testing only.
 Use responsibly and in compliance with local RF regulations.
